@@ -1,0 +1,172 @@
+# =============================================================================
+#  Verificador de Estrutura (BOM) - Desenho x ERP
+#  Arquivo de parametrização. Tudo que muda de empresa para empresa fica aqui:
+#  de onde vêm os dados, como os códigos são normalizados, quais regras rodam,
+#  quanto de tolerância é aceito e qual a severidade de cada divergência.
+# =============================================================================
+
+empresa: "Metalúrgica Exemplo Ltda."   # aparece no cabeçalho do relatório
+
+# -----------------------------------------------------------------------------
+# 1. FONTE: BOM DO DESENHO (lista de materiais exportada do CAD/PDM)
+# -----------------------------------------------------------------------------
+desenho:
+  # Pasta com um arquivo por conjunto (CSV ou XLSX). O nome do arquivo (sem
+  # extensão) é o código do conjunto. Ex.: dados/exemplo/desenhos/CJ-1000.csv
+  pasta: "dados/exemplo/desenhos"
+  separador_csv: ";"
+  decimal_csv: ","
+  encoding: "utf-8"
+
+  # De-para entre o nome da coluna no arquivo exportado e o campo interno.
+  # Ajuste aqui para o layout do seu PDM (SolidWorks, Inventor, Solid Edge...).
+  colunas:
+    item: "ITEM"              # numeração hierárquica 1, 1.1, 1.1.2 -> define o pai
+    codigo: "Nº DA PEÇA"
+    descricao: "DESCRIÇÃO"
+    quantidade: "QTD."
+    unidade: "UN"
+    material: "MATERIAL"
+    revisao: "REV"
+    # pai: "CONJUNTO"         # use se o export já traz a coluna do pai
+
+  # Arquivo opcional com a revisão do desenho de cada conjunto
+  # (layout: codigo;revisao). Se ausente, usa a coluna REV da linha "0".
+  arquivo_revisoes: "dados/exemplo/desenhos/_revisoes.csv"
+
+# -----------------------------------------------------------------------------
+# 2. FONTE: BOM DO ERP (banco SQL)
+# -----------------------------------------------------------------------------
+erp:
+  # sqlite:///caminho.db para o protótipo. Para bancos reais, use uma URL
+  # SQLAlchemy (requer `pip install .[sql]` e o driver do banco), por ex.:
+  #   mssql+pyodbc://usuario:${ERP_SENHA}@servidor/BANCO?driver=ODBC+Driver+18+for+SQL+Server
+  # Variáveis ${...} são lidas do ambiente: nunca grave senha neste arquivo.
+  conexao: "sqlite:///dados/exemplo/erp_exemplo.db"
+
+  # A consulta deve devolver estas colunas (aliases obrigatórios):
+  #   pai, filho, sequencia, quantidade, unidade, inicio, fim
+  # e pode devolver também: descricao, revisao, material, tipo
+  # O parâmetro :data_ref recebe a data de referência da verificação.
+  consulta_estrutura: |
+    SELECT e.cod_pai      AS pai,
+           e.cod_filho    AS filho,
+           e.sequencia    AS sequencia,
+           e.quantidade   AS quantidade,
+           e.unidade      AS unidade,
+           e.dt_inicio    AS inicio,
+           e.dt_fim       AS fim,
+           p.descricao    AS descricao,
+           p.revisao      AS revisao,
+           p.material     AS material,
+           p.tipo         AS tipo
+      FROM estrutura e
+      LEFT JOIN produto p ON p.codigo = e.cod_filho
+
+  consulta_produtos: |
+    SELECT codigo, descricao, unidade, revisao, material, tipo
+      FROM produto
+
+  # Exemplo para TOTVS Protheus (tabelas SG1/SB1). Ajuste empresa/filial.
+  # consulta_estrutura: |
+  #   SELECT G1_COD AS pai, G1_COMP AS filho, G1_TRT AS sequencia,
+  #          G1_QUANT AS quantidade, B1_UM AS unidade,
+  #          G1_INI AS inicio, G1_FIM AS fim,
+  #          B1_DESC AS descricao, B1_REVATU AS revisao, B1_TIPO AS tipo, '' AS material
+  #     FROM SG1010 G1
+  #     JOIN SB1010 B1 ON B1_COD = G1_COMP AND B1.D_E_L_E_T_ = ' '
+  #    WHERE G1.D_E_L_E_T_ = ' ' AND G1_FILIAL = '01'
+
+# -----------------------------------------------------------------------------
+# 3. NORMALIZAÇÃO (o que é "o mesmo item" nas duas fontes)
+# -----------------------------------------------------------------------------
+normalizacao:
+  codigo:
+    maiusculas: true
+    remover_espacos: true
+    # Caracteres removidos antes de comparar (regex). "-" e "." costumam
+    # variar entre PDM e ERP: "CH-1020.3" == "CH10203".
+    remover_caracteres: "[-./ ]"
+    remover_zeros_esquerda: false
+  # De-para de códigos (código no desenho -> código no ERP), para itens
+  # comerciais que o projeto cadastra com código de fornecedor.
+  arquivo_de_para: "dados/exemplo/de_para_codigos.csv"
+
+  # Sinônimos de unidade: tudo à direita vira a unidade da esquerda.
+  unidades_sinonimos:
+    PC: ["PÇ", "PCS", "PECA", "PEÇA", "UN", "UND", "UNID"]
+    M:  ["MT", "MTS", "METRO"]
+    KG: ["KGS", "QUILO"]
+    L:  ["LT", "LITRO"]
+  # Conversões aceitas antes de acusar divergência de unidade.
+  conversoes_unidade:
+    - {de: MM, para: M,  fator: 0.001}
+    - {de: CM, para: M,  fator: 0.01}
+    - {de: G,  para: KG, fator: 0.001}
+    - {de: ML, para: L,  fator: 0.001}
+
+# -----------------------------------------------------------------------------
+# 4. ESCOPO DA COMPARAÇÃO
+# -----------------------------------------------------------------------------
+comparacao:
+  # por_nivel: compara cada par pai/componente (acha erro de montagem).
+  # explodido: soma a quantidade total de cada item no produto (acha erro de
+  #            necessidade de material, ignorando em qual subconjunto está).
+  modo: "por_nivel"
+  data_referencia: null           # null = hoje. Formato AAAA-MM-DD.
+  # Tipos de item do ERP que não aparecem no desenho e não devem gerar
+  # "item ausente no desenho" (embalagem, consumível, mão de obra...).
+  ignorar_tipos_erp: ["EMB", "MC", "MO", "BN"]
+  # Só compara níveis do ERP que o desenho também detalha. Ex.: a peça
+  # CH-1020.3 consome 2,35 kg de chapa no ERP, mas o desenho de montagem não
+  # detalha a matéria-prima da peça: esse nível do ERP fica fora da comparação.
+  limitar_profundidade_ao_desenho: true
+  # Códigos ignorados nas duas fontes (regex sobre o código normalizado).
+  ignorar_codigos: ["^REF", "^DOC"]
+
+# -----------------------------------------------------------------------------
+# 5. REGRAS: liga/desliga, tolerâncias e severidade
+#    Severidades: critica | alta | media | baixa | info
+# -----------------------------------------------------------------------------
+regras:
+  item_ausente_erp:        {ativa: true, severidade: critica}
+  item_sem_cadastro:       {ativa: true, severidade: critica}
+  item_ausente_desenho:    {ativa: true, severidade: alta}
+  item_fora_vigencia:      {ativa: true, severidade: alta}
+  quantidade_divergente:
+    ativa: true
+    severidade: alta
+    tolerancia_relativa: 0.02     # 2% (perdas/arredondamento)
+    tolerancia_absoluta: 0.001
+  unidade_divergente:      {ativa: true, severidade: media}
+  revisao_divergente:      {ativa: true, severidade: media}
+  descricao_divergente:
+    ativa: true
+    severidade: baixa
+    similaridade_minima: 70       # 0-100 (fuzzy token_set_ratio)
+  material_divergente:     {ativa: true, severidade: alta}
+  item_duplicado:          {ativa: true, severidade: media}
+  codigo_provavelmente_trocado:
+    ativa: true
+    severidade: critica
+    similaridade_minima: 80       # descrição parecida entre item "só desenho" e "só ERP"
+
+# -----------------------------------------------------------------------------
+# 6. CAMADA DE IA
+# -----------------------------------------------------------------------------
+ia:
+  # claude: usa a API da Anthropic (precisa de credencial: `ant auth login`
+  #         ou a variável ANTHROPIC_API_KEY).
+  # heuristica: regras locais, sem custo e sem internet.
+  # auto: tenta claude e cai para heurística se não houver credencial.
+  modo: "auto"
+  modelo: "claude-opus-5-5"
+  esforco: "medium"               # low | medium | high
+  max_divergencias_enviadas: 200  # limita o tamanho do contexto enviado
+
+# -----------------------------------------------------------------------------
+# 7. SAÍDA
+# -----------------------------------------------------------------------------
+saida:
+  pasta: "relatorios"
+  formatos: ["html", "xlsx", "json"]

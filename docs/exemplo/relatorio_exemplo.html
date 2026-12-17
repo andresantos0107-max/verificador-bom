@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificação de Estrutura · CJ1000, CJ2000, CJ3000</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1d2433; --muted: #667085; --line: #e4e7ec;
+    --brand: #1f4e79; --brand-soft: #e8eff7;
+    --critica: #b42318; --critica-bg: #fee4e2;
+    --alta: #c4320a;    --alta-bg: #ffead5;
+    --media: #8a6100;   --media-bg: #fef0c7;
+    --baixa: #175cd3;   --baixa-bg: #d1e9ff;
+    --info: #475467;    --info-bg: #f2f4f7;
+    --ok: #067647;      --ok-bg: #dcfae6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; padding: 28px 40px 24px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .2px; }
+  header .sub { opacity: .8; margin-top: 4px; font-size: 13px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 40px 60px; }
+  h2 { font-size: 18px; margin: 36px 0 12px; }
+  h3 { font-size: 14px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .grid { display: grid; gap: 14px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .kpi .v { font-size: 28px; font-weight: 650; line-height: 1.1; }
+  .kpi .l { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .two { grid-template-columns: 1.4fr 1fr; margin-top: 14px; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } main, header { padding-left: 16px; padding-right: 16px; } }
+  .status { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: 12px; letter-spacing: .4px; }
+  .st-BLOQUEADO { background: var(--critica-bg); color: var(--critica); }
+  .st-ATENÇÃO { background: var(--alta-bg); color: var(--alta); }
+  .st-LIBERADO-COM-RESSALVAS { background: var(--media-bg); color: var(--media); }
+  .st-LIBERADO { background: var(--ok-bg); color: var(--ok); }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .sev-critica { background: var(--critica-bg); color: var(--critica); }
+  .sev-alta { background: var(--alta-bg); color: var(--alta); }
+  .sev-media { background: var(--media-bg); color: var(--media); }
+  .sev-baixa { background: var(--baixa-bg); color: var(--baixa); }
+  .sev-info { background: var(--info-bg); color: var(--info); }
+  .bar-row { display: grid; grid-template-columns: 230px 1fr 28px; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .bar { background: var(--brand-soft); border-radius: 4px; height: 10px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+  .ia { border-left: 4px solid var(--brand); }
+  .ia .tag { font-size: 11px; color: var(--muted); }
+  .ia p { margin: 6px 0 10px; }
+  .ia ol, .ia ul { margin: 4px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 13px; }
+  .tbl { border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; background: #fafbfc; position: sticky; top: 0; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.mono, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .acao { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .acao b { color: var(--ink); font-weight: 600; }
+  .row-so_desenho td { background: #fff8f6; }
+  .row-so_erp td { background: #f6f9ff; }
+  .row-divergente td { background: #fffcf2; }
+  .chip { font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--info-bg); color: var(--info); }
+  details summary { cursor: pointer; color: var(--brand); font-weight: 600; margin: 8px 0; }
+  .produto { margin-top: 44px; padding-top: 8px; border-top: 2px solid var(--line); }
+  .produto:first-of-type { border-top: 0; margin-top: 8px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 50px; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Verificação de Estrutura · Desenho × ERP</h1>
+  <div class="sub">Metalúrgica Exemplo Ltda. · Gerado em 17/12/2026 22:35 · Modo de comparação: por nivel · Data de referência: 17/12/2026</div>
+</header>
+<main>
+
+
+<h2>Visão geral</h2>
+<div class="tbl">
+<table>
+  <thead><tr><th>Produto</th><th>Descrição</th><th>Rev. desenho / ERP</th><th class="num">Pares</th><th class="num">Aderência</th><th class="num">Críticas</th><th class="num">Altas</th><th class="num">Total</th><th>Status</th></tr></thead>
+  <tbody>
+  
+  <tr>
+    <td class="mono"><a href="#p-CJ1000">CJ1000</a></td>
+    <td>CONJUNTO SUPORTE DO MOTOR</td>
+    <td class="mono">C / C</td>
+    <td class="num">13</td>
+    <td class="num">23.1%</td>
+    <td class="num">3</td>
+    <td class="num">4</td>
+    <td class="num">11</td>
+    <td><span class="status st-BLOQUEADO">BLOQUEADO</span></td>
+  </tr>
+  
+  <tr>
+    <td class="mono"><a href="#p-CJ2000">CJ2000</a></td>
+    <td>REDUTOR DE ENGRENAGENS RD-40</td>
+    <td class="mono">B / A</td>
+    <td class="num">13</td>
+    <td class="num">61.5%</td>
+    <td class="num">1</td>
+    <td class="num">3</td>
+    <td class="num">5</td>
+    <td><span class="status st-BLOQUEADO">BLOQUEADO</span></td>
+  </tr>
+  
+  <tr>
+    <td class="mono"><a href="#p-CJ3000">CJ3000</a></td>
+    <td>TAMPA DE INSPECAO</td>
+    <td class="mono">A / A</td>
+    <td class="num">3</td>
+    <td class="num">100.0%</td>
+    <td class="num">0</td>
+    <td class="num">0</td>
+    <td class="num">0</td>
+    <td><span class="status st-LIBERADO">LIBERADO</span></td>
+  </tr>
+  
+  </tbody>
+</table>
+</div>
+
+
+
+<section class="produto" id="p-CJ1000">
+  <h2><span class="mono">CJ1000</span> · CONJUNTO SUPORTE DO MOTOR &nbsp;<span class="status st-BLOQUEADO">BLOQUEADO</span></h2>
+
+  <div class="grid kpis">
+    <div class="card kpi"><div class="v">23.1%</div><div class="l">Aderência (3 de 13 pares idênticos)</div></div>
+    <div class="card kpi"><div class="v">11</div><div class="l">Divergências encontradas</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--critica)">3</div><div class="l">Críticas (bloqueiam a OP)</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--alta)">4</div><div class="l">Altas</div></div>
+    <div class="card kpi"><div class="v">11 / 9</div><div class="l">Linhas no desenho / no ERP</div></div>
+    <div class="card kpi"><div class="v mono" style="font-size:22px">C / C</div><div class="l">Revisão desenho / ERP</div></div>
+  </div>
+
+  
+  <div class="grid two">
+    <div class="card ia">
+      <h3>Análise automática</h3>
+      <div class="tag">Heurística local (sem IA generativa)</div>
+      <p>CJ1000: 11 divergência(s) em 13 pares comparados, aderência de 23.1%. 3 crítica(s) e 4 alta(s). Ponto mais grave: código sem cadastro no erp em BC0055 (pai CJ1000). Status: BLOQUEADO.</p>
+      <b>Prioridades</b><ol><li>[Crítica] BC0055 (pai CJ1000): Código sem cadastro no ERP</li><li>[Crítica] PCM12 (pai CJ1000): Código provavelmente trocado</li><li>[Crítica] PN7781 (pai CJ1000): Item do desenho ausente no ERP</li><li>[Alta] AN0022 (pai CJ1000): Item do ERP ausente no desenho</li><li>[Alta] ARM12 (pai CJ1000): Componente fora de vigência no ERP</li></ol>
+      
+    </div>
+    <div class="card">
+      <h3>Divergências por tipo</h3>
+      
+      
+      <div class="bar-row"><span>Código sem cadastro no ERP</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Código provavelmente trocado</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Item do desenho ausente no ERP</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Item do ERP ausente no desenho</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Componente fora de vigência no ERP</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Material divergente</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Quantidade divergente</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Unidade de medida divergente</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Revisão divergente</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Componente duplicado na estrutura</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Descrição divergente</span><div class="bar"><span style="width: 100.0%"></span></div><b>1</b></div>
+      
+    </div>
+  </div>
+  
+
+  
+  <h2 style="font-size:15px">Divergências</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>ID</th><th>Severidade</th><th>Tipo</th><th>Pai</th><th>Componente</th><th>Desenho</th><th>ERP</th><th style="min-width:340px">Detalhe e ação recomendada</th></tr></thead>
+    <tbody>
+    
+    <tr>
+      <td class="mono">D001</td>
+      <td><span class="pill sev-critica">Crítica</span></td>
+      <td>Código sem cadastro no ERP</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">BC0055</span><br><span style="color:var(--muted);font-size:12px">BUCHA ESPAÇADORA D30</span></td>
+      <td class="mono">4 PC</td>
+      <td class="mono"></td>
+      <td>O código BC-0055 não existe no cadastro de produtos do ERP.
+        <div class="acao"><b>Causa provável:</b> Item novo criado no PDM sem abertura de cadastro no ERP (ou código digitado errado no desenho).</div>
+        <div class="acao"><b>Ação:</b> Cadastro: abrir o código no ERP com unidade, tipo e conta corretos antes de liberar a OP. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D002</td>
+      <td><span class="pill sev-critica">Crítica</span></td>
+      <td>Código provavelmente trocado</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">PCM12</span><br><span style="color:var(--muted);font-size:12px">PORCA SEXT. M12 CL8 ZINC.</span></td>
+      <td class="mono">PCM12 | 4 PC</td>
+      <td class="mono">PCM10 | 4 PC</td>
+      <td>Desenho usa PCM12 e ERP usa PCM10 no mesmo pai, com descrições 96% parecidas: &#34;PORCA SEXT. M12 CL8 ZINC.&#34; x &#34;PORCA SEXT. M10 CL8 ZINC.&#34;.
+        <div class="acao"><b>Causa provável:</b> Componente substituído por código similar (outra bitola, fornecedor ou revisão antiga).</div>
+        <div class="acao"><b>Ação:</b> Engenharia: definir qual código é o correto e corrigir a fonte errada. Prioridade alta: gera compra e separação do item errado. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D003</td>
+      <td><span class="pill sev-critica">Crítica</span></td>
+      <td>Item do desenho ausente no ERP</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">PN7781</span><br><span style="color:var(--muted);font-size:12px">PINO GUIA D12X60</span></td>
+      <td class="mono">2 PC</td>
+      <td class="mono"></td>
+      <td>Item está no desenho e cadastrado no ERP, mas não está na estrutura deste pai.
+        <div class="acao"><b>Causa provável:</b> Alteração de engenharia (ECN) liberada no desenho e ainda não replicada na estrutura do ERP.</div>
+        <div class="acao"><b>Ação:</b> Engenharia de produto: incluir o componente na estrutura do ERP ou justificar a exclusão. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D004</td>
+      <td><span class="pill sev-alta">Alta</span></td>
+      <td>Item do ERP ausente no desenho</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">AN0022</span><br><span style="color:var(--muted);font-size:12px">ANEL ELASTICO EXTERNO 25MM</span></td>
+      <td class="mono"></td>
+      <td class="mono">2 PC</td>
+      <td>Item está na estrutura do ERP, mas não aparece na lista de materiais do desenho.
+        <div class="acao"><b>Causa provável:</b> Item herdado de revisão anterior, ou item de processo (consumível, matéria-prima) não previsto no desenho.</div>
+        <div class="acao"><b>Ação:</b> Engenharia: confirmar se o item deve sair da estrutura; se for de processo, classificar o tipo no ERP para ser ignorado pela verificação. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D005</td>
+      <td><span class="pill sev-alta">Alta</span></td>
+      <td>Componente fora de vigência no ERP</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">ARM12</span><br><span style="color:var(--muted);font-size:12px">ARRUELA LISA M12 ZINC.</span></td>
+      <td class="mono">8 PC</td>
+      <td class="mono">8 PC (fora de vigência)</td>
+      <td>Componente existe na estrutura do ERP, mas com vigência encerrada ou futura na data de referência.
+        <div class="acao"><b>Causa provável:</b> Data de fim de vigência encerrada por engano, ou substituição programada que ainda não deveria valer.</div>
+        <div class="acao"><b>Ação:</b> PCP: revisar datas de início/fim do componente na estrutura. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D006</td>
+      <td><span class="pill sev-alta">Alta</span></td>
+      <td>Material divergente</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">CX4410</span><br><span style="color:var(--muted);font-size:12px">CHAPA SUPORTE MOTOR 1/2&#34;</span></td>
+      <td class="mono">ASTM A572 GR50</td>
+      <td class="mono">ASTM A36</td>
+      <td>Material ASTM A572 GR50 no desenho e ASTM A36 no cadastro do ERP.
+        <div class="acao"><b>Causa provável:</b> Material especificado no desenho difere do material cadastrado: risco de compra ou corte errado.</div>
+        <div class="acao"><b>Ação:</b> Engenharia: confirmar a especificação e corrigir o cadastro antes da próxima compra. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D007</td>
+      <td><span class="pill sev-alta">Alta</span></td>
+      <td>Quantidade divergente</td>
+      <td class="mono">SC1100</td>
+      <td><span class="mono">NV0101</span><br><span style="color:var(--muted);font-size:12px">NERVURA REFORÇO 1/4&#34;</span></td>
+      <td class="mono">4 PC</td>
+      <td class="mono">2 PC</td>
+      <td>Desenho pede 4 PC, ERP consome 2 PC (-50.0%).
+        <div class="acao"><b>Causa provável:</b> Quantidade alterada no projeto sem atualizar o ERP, perda de processo embutida na quantidade ou erro de digitação.</div>
+        <div class="acao"><b>Ação:</b> PCP + Engenharia: validar a quantidade correta; se a diferença for perda, lançar no campo de perda. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D008</td>
+      <td><span class="pill sev-media">Média</span></td>
+      <td>Unidade de medida divergente</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">CB0012</span><br><span style="color:var(--muted);font-size:12px">CABO DE AÇO 3/16&#34;</span></td>
+      <td class="mono">2,5 M</td>
+      <td class="mono">1 PC</td>
+      <td>Unidade M no desenho e PC no ERP, sem conversão cadastrada: não dá para saber se a quantidade está certa.
+        <div class="acao"><b>Causa provável:</b> Item cadastrado com unidade de estoque diferente da unidade usada no projeto.</div>
+        <div class="acao"><b>Ação:</b> Cadastro: incluir fator de conversão no YAML ou corrigir a unidade do produto no ERP. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D009</td>
+      <td><span class="pill sev-media">Média</span></td>
+      <td>Revisão divergente</td>
+      <td class="mono">CJ1000</td>
+      <td><span class="mono">CX4410</span><br><span style="color:var(--muted);font-size:12px">CHAPA SUPORTE MOTOR 1/2&#34;</span></td>
+      <td class="mono">C</td>
+      <td class="mono">B</td>
+      <td>Desenho referencia a revisão C; ERP está na revisão B.
+        <div class="acao"><b>Causa provável:</b> Revisão do desenho avançou e o cadastro do ERP não foi atualizado (ou o contrário).</div>
+        <div class="acao"><b>Ação:</b> Engenharia: atualizar a revisão vigente no ERP e conferir se a estrutura acompanha a revisão. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D010</td>
+      <td><span class="pill sev-media">Média</span></td>
+      <td>Componente duplicado na estrutura</td>
+      <td class="mono">SC1100</td>
+      <td><span class="mono">NV0101</span><br><span style="color:var(--muted);font-size:12px">NERVURA REFORÇO 1/4&#34;</span></td>
+      <td class="mono"></td>
+      <td class="mono">2 linhas</td>
+      <td>Componente aparece 2 vezes sob o mesmo pai no ERP; quantidades foram somadas.
+        <div class="acao"><b>Causa provável:</b> Mesma peça lançada em duas linhas (normal em desenho com posições diferentes; suspeito no ERP).</div>
+        <div class="acao"><b>Ação:</b> PCP: consolidar em uma linha no ERP ou confirmar que as quantidades somadas estão corretas. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D011</td>
+      <td><span class="pill sev-baixa">Baixa</span></td>
+      <td>Descrição divergente</td>
+      <td class="mono">SC1100</td>
+      <td><span class="mono">CH10203</span><br><span style="color:var(--muted);font-size:12px">CHAPA BASE 3/8&#34; 300X200</span></td>
+      <td class="mono">CHAPA BASE 3/8&#34; 300X200</td>
+      <td class="mono">CHAPA LATERAL ESQUERDA</td>
+      <td>Descrições pouco parecidas (similaridade 40%, mínimo 70%).
+        <div class="acao"><b>Causa provável:</b> Descrição abreviada de forma diferente ou código reaproveitado para outro item.</div>
+        <div class="acao"><b>Ação:</b> Cadastro: padronizar a descrição; se o item for outro, tratar como código trocado. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    </tbody>
+  </table>
+  </div>
+  
+
+  <details>
+    <summary>Comparativo lado a lado (13 pares pai/componente)</summary>
+    <div class="tbl">
+    <table>
+      <thead><tr><th>Pai</th><th>Componente</th><th>Descrição</th><th class="num">Qtd desenho</th><th>UN</th><th class="num">Qtd ERP</th><th>UN</th><th>Rev D/E</th><th>Situação</th></tr></thead>
+      <tbody>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ1000</td><td class="mono">300145</td><td>PARAFUSO SEXT. M12X40 8.8 ZINC.</td>
+        <td class="num">4</td><td>PC</td>
+        <td class="num">4</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-so_erp">
+        <td class="mono">CJ1000</td><td class="mono">AN0022</td><td>ANEL ELASTICO EXTERNO 25MM</td>
+        <td class="num">—</td><td></td>
+        <td class="num">2</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>Só no ERP</td>
+      </tr>
+      
+      <tr class="row-so_desenho">
+        <td class="mono">CJ1000</td><td class="mono">ARM12</td><td>ARRUELA LISA M12 ZINC.</td>
+        <td class="num">8</td><td>PC</td>
+        <td class="num">—</td><td></td>
+        <td class="mono">— / —</td>
+        <td>Só no desenho</td>
+      </tr>
+      
+      <tr class="row-so_desenho">
+        <td class="mono">CJ1000</td><td class="mono">BC0055</td><td>BUCHA ESPAÇADORA D30</td>
+        <td class="num">4</td><td>PC</td>
+        <td class="num">—</td><td></td>
+        <td class="mono">A / —</td>
+        <td>Só no desenho</td>
+      </tr>
+      
+      <tr class="row-divergente">
+        <td class="mono">CJ1000</td><td class="mono">CB0012</td><td>CABO DE AÇO 3/16&#34;</td>
+        <td class="num">2,5</td><td>M</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>Divergente</td>
+      </tr>
+      
+      <tr class="row-divergente">
+        <td class="mono">CJ1000</td><td class="mono">CX4410</td><td>CHAPA SUPORTE MOTOR 1/2&#34;</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="mono">C / B</td>
+        <td>Divergente</td>
+      </tr>
+      
+      <tr class="row-so_erp">
+        <td class="mono">CJ1000</td><td class="mono">PCM10</td><td>PORCA SEXT. M10 CL8 ZINC.</td>
+        <td class="num">—</td><td></td>
+        <td class="num">4</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>Só no ERP</td>
+      </tr>
+      
+      <tr class="row-so_desenho">
+        <td class="mono">CJ1000</td><td class="mono">PCM12</td><td>PORCA SEXT. M12 CL8 ZINC.</td>
+        <td class="num">4</td><td>PC</td>
+        <td class="num">—</td><td></td>
+        <td class="mono">— / —</td>
+        <td>Só no desenho</td>
+      </tr>
+      
+      <tr class="row-so_desenho">
+        <td class="mono">CJ1000</td><td class="mono">PN7781</td><td>PINO GUIA D12X60</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="num">—</td><td></td>
+        <td class="mono">A / A</td>
+        <td>Só no desenho</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ1000</td><td class="mono">SC1100</td><td>SUBCONJ. BASE SOLDADA</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">B / B</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-divergente">
+        <td class="mono">SC1100</td><td class="mono">CH10203</td><td>CHAPA BASE 3/8&#34; 300X200</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">A / A</td>
+        <td>Divergente</td>
+      </tr>
+      
+      <tr class="row-divergente">
+        <td class="mono">SC1100</td><td class="mono">NV0101</td><td>NERVURA REFORÇO 1/4&#34;</td>
+        <td class="num">4</td><td>PC</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="mono">A / A</td>
+        <td>Divergente</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">SC1100</td><td class="mono">TB5030</td><td>TUBO QUADRADO 50X30X2</td>
+        <td class="num">1.200</td><td>MM</td>
+        <td class="num">1,2</td><td>M</td>
+        <td class="mono">— / —</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </details>
+</section>
+
+<section class="produto" id="p-CJ2000">
+  <h2><span class="mono">CJ2000</span> · REDUTOR DE ENGRENAGENS RD-40 &nbsp;<span class="status st-BLOQUEADO">BLOQUEADO</span></h2>
+
+  <div class="grid kpis">
+    <div class="card kpi"><div class="v">61.5%</div><div class="l">Aderência (8 de 13 pares idênticos)</div></div>
+    <div class="card kpi"><div class="v">5</div><div class="l">Divergências encontradas</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--critica)">1</div><div class="l">Críticas (bloqueiam a OP)</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--alta)">3</div><div class="l">Altas</div></div>
+    <div class="card kpi"><div class="v">11 / 12</div><div class="l">Linhas no desenho / no ERP</div></div>
+    <div class="card kpi"><div class="v mono" style="font-size:22px">B / A</div><div class="l">Revisão desenho / ERP</div></div>
+  </div>
+
+  
+  <div class="grid two">
+    <div class="card ia">
+      <h3>Análise automática</h3>
+      <div class="tag">Heurística local (sem IA generativa)</div>
+      <p>CJ2000: 5 divergência(s) em 13 pares comparados, aderência de 61.5%. 1 crítica(s) e 3 alta(s). Ponto mais grave: código provavelmente trocado em EG2102 (pai SC2100). Status: BLOQUEADO.</p>
+      <b>Prioridades</b><ol><li>[Crítica] EG2102 (pai SC2100): Código provavelmente trocado</li><li>[Alta] OL220 (pai CJ2000): Quantidade divergente</li><li>[Alta] RT3552 (pai CJ2000): Quantidade divergente</li><li>[Alta] AN3500 (pai SC2100): Item do ERP ausente no desenho</li></ol>
+      
+    </div>
+    <div class="card">
+      <h3>Divergências por tipo</h3>
+      
+      
+      <div class="bar-row"><span>Quantidade divergente</span><div class="bar"><span style="width: 100.0%"></span></div><b>2</b></div>
+      
+      <div class="bar-row"><span>Código provavelmente trocado</span><div class="bar"><span style="width: 50.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Item do ERP ausente no desenho</span><div class="bar"><span style="width: 50.0%"></span></div><b>1</b></div>
+      
+      <div class="bar-row"><span>Revisão divergente</span><div class="bar"><span style="width: 50.0%"></span></div><b>1</b></div>
+      
+    </div>
+  </div>
+  
+
+  
+  <h2 style="font-size:15px">Divergências</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>ID</th><th>Severidade</th><th>Tipo</th><th>Pai</th><th>Componente</th><th>Desenho</th><th>ERP</th><th style="min-width:340px">Detalhe e ação recomendada</th></tr></thead>
+    <tbody>
+    
+    <tr>
+      <td class="mono">D001</td>
+      <td><span class="pill sev-critica">Crítica</span></td>
+      <td>Código provavelmente trocado</td>
+      <td class="mono">SC2100</td>
+      <td><span class="mono">EG2102</span><br><span style="color:var(--muted);font-size:12px">ENGRENAGEM COROA Z=56 M2</span></td>
+      <td class="mono">EG2102 | 1 PC</td>
+      <td class="mono">EG2120 | 1 PC</td>
+      <td>Desenho usa EG2102 e ERP usa EG2120 no mesmo pai, com descrições 96% parecidas: &#34;ENGRENAGEM COROA Z=56 M2&#34; x &#34;ENGRENAGEM COROA Z=58 M2&#34;.
+        <div class="acao"><b>Causa provável:</b> Componente substituído por código similar (outra bitola, fornecedor ou revisão antiga).</div>
+        <div class="acao"><b>Ação:</b> Engenharia: definir qual código é o correto e corrigir a fonte errada. Prioridade alta: gera compra e separação do item errado. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D002</td>
+      <td><span class="pill sev-alta">Alta</span></td>
+      <td>Quantidade divergente</td>
+      <td class="mono">CJ2000</td>
+      <td><span class="mono">OL220</span><br><span style="color:var(--muted);font-size:12px">ÓLEO ISO VG 220</span></td>
+      <td class="mono">1,2 L</td>
+      <td class="mono">1,5 L</td>
+      <td>Desenho pede 1,2 L, ERP consome 1,5 L (+25.0%).
+        <div class="acao"><b>Causa provável:</b> Quantidade alterada no projeto sem atualizar o ERP, perda de processo embutida na quantidade ou erro de digitação.</div>
+        <div class="acao"><b>Ação:</b> PCP + Engenharia: validar a quantidade correta; se a diferença for perda, lançar no campo de perda. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D003</td>
+      <td><span class="pill sev-alta">Alta</span></td>
+      <td>Quantidade divergente</td>
+      <td class="mono">CJ2000</td>
+      <td><span class="mono">RT3552</span><br><span style="color:var(--muted);font-size:12px">RETENTOR 35X52X7</span></td>
+      <td class="mono">2 PC</td>
+      <td class="mono">1 PC</td>
+      <td>Desenho pede 2 PC, ERP consome 1 PC (-50.0%).
+        <div class="acao"><b>Causa provável:</b> Quantidade alterada no projeto sem atualizar o ERP, perda de processo embutida na quantidade ou erro de digitação.</div>
+        <div class="acao"><b>Ação:</b> PCP + Engenharia: validar a quantidade correta; se a diferença for perda, lançar no campo de perda. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D004</td>
+      <td><span class="pill sev-alta">Alta</span></td>
+      <td>Item do ERP ausente no desenho</td>
+      <td class="mono">SC2100</td>
+      <td><span class="mono">AN3500</span><br><span style="color:var(--muted);font-size:12px">ANEL ELASTICO EIXO 35</span></td>
+      <td class="mono"></td>
+      <td class="mono">1 PC</td>
+      <td>Item está na estrutura do ERP, mas não aparece na lista de materiais do desenho.
+        <div class="acao"><b>Causa provável:</b> Item herdado de revisão anterior, ou item de processo (consumível, matéria-prima) não previsto no desenho.</div>
+        <div class="acao"><b>Ação:</b> Engenharia: confirmar se o item deve sair da estrutura; se for de processo, classificar o tipo no ERP para ser ignorado pela verificação. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="mono">D005</td>
+      <td><span class="pill sev-media">Média</span></td>
+      <td>Revisão divergente</td>
+      <td class="mono">—</td>
+      <td><span class="mono">CJ2000</span><br><span style="color:var(--muted);font-size:12px">REDUTOR DE ENGRENAGENS RD-40</span></td>
+      <td class="mono">B</td>
+      <td class="mono">A</td>
+      <td>O conjunto está na revisão B no desenho e A no ERP.
+        <div class="acao"><b>Causa provável:</b> Revisão do desenho avançou e o cadastro do ERP não foi atualizado (ou o contrário).</div>
+        <div class="acao"><b>Ação:</b> Engenharia: atualizar a revisão vigente no ERP e conferir se a estrutura acompanha a revisão. <span class="chip">confiança media</span></div>
+      </td>
+    </tr>
+    
+    </tbody>
+  </table>
+  </div>
+  
+
+  <details>
+    <summary>Comparativo lado a lado (13 pares pai/componente)</summary>
+    <div class="tbl">
+    <table>
+      <thead><tr><th>Pai</th><th>Componente</th><th>Descrição</th><th class="num">Qtd desenho</th><th>UN</th><th class="num">Qtd ERP</th><th>UN</th><th>Rev D/E</th><th>Situação</th></tr></thead>
+      <tbody>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ2000</td><td class="mono">CX2010</td><td>CARCAÇA FUNDIDA RD-40</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">B / B</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ2000</td><td class="mono">EG2201</td><td>EIXO PINHÃO Z=14</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">A / A</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-divergente">
+        <td class="mono">CJ2000</td><td class="mono">OL220</td><td>ÓLEO ISO VG 220</td>
+        <td class="num">1,2</td><td>L</td>
+        <td class="num">1,5</td><td>L</td>
+        <td class="mono">— / —</td>
+        <td>Divergente</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ2000</td><td class="mono">PFM8X25</td><td>PARAFUSO SEXT. M8X25 8.8</td>
+        <td class="num">12</td><td>PC</td>
+        <td class="num">12</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ2000</td><td class="mono">RL6205</td><td>ROLAMENTO 6205-2RS</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-divergente">
+        <td class="mono">CJ2000</td><td class="mono">RT3552</td><td>RETENTOR 35X52X7</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>Divergente</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ2000</td><td class="mono">SC2100</td><td>EIXO DE SAÍDA MONTADO</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">A / A</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-so_erp">
+        <td class="mono">SC2100</td><td class="mono">AN3500</td><td>ANEL ELASTICO EIXO 35</td>
+        <td class="num">—</td><td></td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>Só no ERP</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">SC2100</td><td class="mono">CV8740</td><td>CHAVETA 8X7X40</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-so_desenho">
+        <td class="mono">SC2100</td><td class="mono">EG2102</td><td>ENGRENAGEM COROA Z=56 M2</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">—</td><td></td>
+        <td class="mono">A / —</td>
+        <td>Só no desenho</td>
+      </tr>
+      
+      <tr class="row-so_erp">
+        <td class="mono">SC2100</td><td class="mono">EG2120</td><td>ENGRENAGEM COROA Z=58 M2</td>
+        <td class="num">—</td><td></td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">— / A</td>
+        <td>Só no ERP</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">SC2100</td><td class="mono">EX2101</td><td>EIXO SAÍDA D35</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">B / B</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">SC2100</td><td class="mono">RL6207</td><td>ROLAMENTO 6207-2RS</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="num">2</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </details>
+</section>
+
+<section class="produto" id="p-CJ3000">
+  <h2><span class="mono">CJ3000</span> · TAMPA DE INSPECAO &nbsp;<span class="status st-LIBERADO">LIBERADO</span></h2>
+
+  <div class="grid kpis">
+    <div class="card kpi"><div class="v">100.0%</div><div class="l">Aderência (3 de 3 pares idênticos)</div></div>
+    <div class="card kpi"><div class="v">0</div><div class="l">Divergências encontradas</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--critica)">0</div><div class="l">Críticas (bloqueiam a OP)</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--alta)">0</div><div class="l">Altas</div></div>
+    <div class="card kpi"><div class="v">3 / 3</div><div class="l">Linhas no desenho / no ERP</div></div>
+    <div class="card kpi"><div class="v mono" style="font-size:22px">A / A</div><div class="l">Revisão desenho / ERP</div></div>
+  </div>
+
+  
+  <div class="grid two">
+    <div class="card ia">
+      <h3>Análise automática</h3>
+      <div class="tag">Heurística local (sem IA generativa)</div>
+      <p>A estrutura do CJ3000 está aderente entre desenho e ERP (3 pares comparados). Liberada para produção.</p>
+      
+      
+    </div>
+    <div class="card">
+      <h3>Divergências por tipo</h3>
+      
+      <p style="color:var(--ok)">Nenhuma divergência. ✔</p>
+    </div>
+  </div>
+  
+
+  
+
+  <details>
+    <summary>Comparativo lado a lado (3 pares pai/componente)</summary>
+    <div class="tbl">
+    <table>
+      <thead><tr><th>Pai</th><th>Componente</th><th>Descrição</th><th class="num">Qtd desenho</th><th>UN</th><th class="num">Qtd ERP</th><th>UN</th><th>Rev D/E</th><th>Situação</th></tr></thead>
+      <tbody>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ3000</td><td class="mono">JT3002</td><td>JUNTA PAPELÃO HIDRÁULICO 150X150</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">A / A</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ3000</td><td class="mono">PFM6X16</td><td>PARAFUSO SEXT. M6X16 8.8</td>
+        <td class="num">4</td><td>PC</td>
+        <td class="num">4</td><td>PC</td>
+        <td class="mono">— / —</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      <tr class="row-ok">
+        <td class="mono">CJ3000</td><td class="mono">TP3001</td><td>TAMPA INSPEÇÃO 150X150</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="num">1</td><td>PC</td>
+        <td class="mono">A / A</td>
+        <td>✔ OK</td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </details>
+</section>
+
+
+<footer>Verificador de Estrutura BOM · protótipo de portfólio PCP com IA · dados fictícios</footer>
+</main>
+</body>
+</html>
