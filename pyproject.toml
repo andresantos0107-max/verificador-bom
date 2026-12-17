@@ -42,6 +42,7 @@ testpaths = ["tests"]
 pythonpath = ["src", "scripts"]
 
 [tool.ruff]
+src = ["src", "scripts"]
 line-length = 120
 target-version = "py310"
 
@@ -51,3 +52,6 @@ ignore = ["B008", "E501", "E741", "SIM108"]  # B008: padrão do typer
 
 [tool.ruff.lint.per-file-ignores]
 "app/painel.py" = ["E402"]  # sys.path antes dos imports do pacote
+
+[tool.ruff.lint.isort]
+known-first-party = ["verificador_bom", "gerar_dados_exemplo"]

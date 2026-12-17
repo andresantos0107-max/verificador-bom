@@ -2,8 +2,8 @@ import shutil
 from pathlib import Path
 
 import pytest
-from gerar_dados_exemplo import gerar
 
+from gerar_dados_exemplo import gerar
 from verificador_bom.config import carregar_config
 
 RAIZ = Path(__file__).resolve().parents[1]

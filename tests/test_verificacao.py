@@ -1,8 +1,8 @@
 """Testes ponta a ponta contra o gabarito das divergências plantadas."""
 
 import pytest
-from gerar_dados_exemplo import GABARITO
 
+from gerar_dados_exemplo import GABARITO
 from verificador_bom.comparador import Verificador
 from verificador_bom.modelos import TipoDivergencia
 from verificador_bom.servico import executar
