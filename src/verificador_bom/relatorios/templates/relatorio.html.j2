@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificação de Estrutura · {{ titulo }}</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1d2433; --muted: #667085; --line: #e4e7ec;
+    --brand: #1f4e79; --brand-soft: #e8eff7;
+    --critica: #b42318; --critica-bg: #fee4e2;
+    --alta: #c4320a;    --alta-bg: #ffead5;
+    --media: #8a6100;   --media-bg: #fef0c7;
+    --baixa: #175cd3;   --baixa-bg: #d1e9ff;
+    --info: #475467;    --info-bg: #f2f4f7;
+    --ok: #067647;      --ok-bg: #dcfae6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; padding: 28px 40px 24px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .2px; }
+  header .sub { opacity: .8; margin-top: 4px; font-size: 13px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 40px 60px; }
+  h2 { font-size: 18px; margin: 36px 0 12px; }
+  h3 { font-size: 14px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .grid { display: grid; gap: 14px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .kpi .v { font-size: 28px; font-weight: 650; line-height: 1.1; }
+  .kpi .l { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .two { grid-template-columns: 1.4fr 1fr; margin-top: 14px; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } main, header { padding-left: 16px; padding-right: 16px; } }
+  .status { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: 12px; letter-spacing: .4px; }
+  .st-BLOQUEADO { background: var(--critica-bg); color: var(--critica); }
+  .st-ATENÇÃO { background: var(--alta-bg); color: var(--alta); }
+  .st-LIBERADO-COM-RESSALVAS { background: var(--media-bg); color: var(--media); }
+  .st-LIBERADO { background: var(--ok-bg); color: var(--ok); }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .sev-critica { background: var(--critica-bg); color: var(--critica); }
+  .sev-alta { background: var(--alta-bg); color: var(--alta); }
+  .sev-media { background: var(--media-bg); color: var(--media); }
+  .sev-baixa { background: var(--baixa-bg); color: var(--baixa); }
+  .sev-info { background: var(--info-bg); color: var(--info); }
+  .bar-row { display: grid; grid-template-columns: 230px 1fr 28px; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .bar { background: var(--brand-soft); border-radius: 4px; height: 10px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+  .ia { border-left: 4px solid var(--brand); }
+  .ia .tag { font-size: 11px; color: var(--muted); }
+  .ia p { margin: 6px 0 10px; }
+  .ia ol, .ia ul { margin: 4px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 13px; }
+  .tbl { border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; background: #fafbfc; position: sticky; top: 0; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.mono, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .acao { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .acao b { color: var(--ink); font-weight: 600; }
+  .row-so_desenho td { background: #fff8f6; }
+  .row-so_erp td { background: #f6f9ff; }
+  .row-divergente td { background: #fffcf2; }
+  .chip { font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--info-bg); color: var(--info); }
+  details summary { cursor: pointer; color: var(--brand); font-weight: 600; margin: 8px 0; }
+  .produto { margin-top: 44px; padding-top: 8px; border-top: 2px solid var(--line); }
+  .produto:first-of-type { border-top: 0; margin-top: 8px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 50px; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Verificação de Estrutura · Desenho × ERP</h1>
+  <div class="sub">{{ empresa }}{% if empresa %} · {% endif %}Gerado em {{ gerado_em }} · Modo de comparação: {{ modo }} · Data de referência: {{ data_ref }}</div>
+</header>
+<main>
+
+{% if resultados|length > 1 %}
+<h2>Visão geral</h2>
+<div class="tbl">
+<table>
+  <thead><tr><th>Produto</th><th>Descrição</th><th>Rev. desenho / ERP</th><th class="num">Pares</th><th class="num">Aderência</th><th class="num">Críticas</th><th class="num">Altas</th><th class="num">Total</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in resultados %}{% set s = r.contagem_por_severidade() %}
+  <tr>
+    <td class="mono"><a href="#p-{{ r.produto }}">{{ r.produto }}</a></td>
+    <td>{{ r.descricao_produto }}</td>
+    <td class="mono">{{ r.revisao_desenho or "—" }} / {{ r.revisao_erp or "—" }}</td>
+    <td class="num">{{ r.total_pares }}</td>
+    <td class="num">{{ "%.1f"|format(r.aderencia) }}%</td>
+    <td class="num">{{ s.critica }}</td>
+    <td class="num">{{ s.alta }}</td>
+    <td class="num">{{ r.divergencias|length }}</td>
+    <td><span class="status st-{{ r.status_geral|replace(' ', '-') }}">{{ r.status_geral }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% for r in resultados %}{% set s = r.contagem_por_severidade() %}
+<section class="produto" id="p-{{ r.produto }}">
+  <h2><span class="mono">{{ r.produto }}</span> · {{ r.descricao_produto }} &nbsp;<span class="status st-{{ r.status_geral|replace(' ', '-') }}">{{ r.status_geral }}</span></h2>
+
+  <div class="grid kpis">
+    <div class="card kpi"><div class="v">{{ "%.1f"|format(r.aderencia) }}%</div><div class="l">Aderência ({{ r.itens_ok }} de {{ r.total_pares }} pares idênticos)</div></div>
+    <div class="card kpi"><div class="v">{{ r.divergencias|length }}</div><div class="l">Divergências encontradas</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--critica)">{{ s.critica }}</div><div class="l">Críticas (bloqueiam a OP)</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--alta)">{{ s.alta }}</div><div class="l">Altas</div></div>
+    <div class="card kpi"><div class="v">{{ r.itens_desenho }} / {{ r.itens_erp }}</div><div class="l">Linhas no desenho / no ERP</div></div>
+    <div class="card kpi"><div class="v mono" style="font-size:22px">{{ r.revisao_desenho or "—" }} / {{ r.revisao_erp or "—" }}</div><div class="l">Revisão desenho / ERP</div></div>
+  </div>
+
+  {% if r.analise %}
+  <div class="grid two">
+    <div class="card ia">
+      <h3>Análise {% if r.analise.modo == "claude" %}da IA{% else %}automática{% endif %}</h3>
+      <div class="tag">{% if r.analise.modo == "claude" %}Gerada por Claude ({{ r.analise.modelo }}){% else %}Heurística local (sem IA generativa){% endif %}</div>
+      <p>{{ r.analise.resumo_executivo }}</p>
+      {% if r.analise.prioridades %}<b>Prioridades</b><ol>{% for p in r.analise.prioridades %}<li>{{ p }}</li>{% endfor %}</ol>{% endif %}
+      {% if r.analise.observacoes %}<p style="margin-top:12px"><b>Padrões e observações</b></p><ul>{% for o in r.analise.observacoes %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="card">
+      <h3>Divergências por tipo</h3>
+      {% set tipos = r.contagem_por_tipo() %}{% set maximo = (tipos.values()|max) if tipos else 1 %}
+      {% for t, n in tipos.items() %}
+      <div class="bar-row"><span>{{ t }}</span><div class="bar"><span style="width: {{ (100 * n / maximo)|round(0) }}%"></span></div><b>{{ n }}</b></div>
+      {% else %}<p style="color:var(--ok)">Nenhuma divergência. ✔</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if r.divergencias %}
+  <h2 style="font-size:15px">Divergências</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>ID</th><th>Severidade</th><th>Tipo</th><th>Pai</th><th>Componente</th><th>Desenho</th><th>ERP</th><th style="min-width:340px">Detalhe e ação recomendada</th></tr></thead>
+    <tbody>
+    {% for d in r.divergencias %}
+    <tr>
+      <td class="mono">{{ d.id }}</td>
+      <td><span class="pill sev-{{ d.severidade.value }}">{{ d.severidade.rotulo }}</span></td>
+      <td>{{ d.tipo.rotulo }}</td>
+      <td class="mono">{{ d.pai }}</td>
+      <td><span class="mono">{{ d.codigo }}</span><br><span style="color:var(--muted);font-size:12px">{{ d.descricao }}</span></td>
+      <td class="mono">{{ d.valor_desenho }}</td>
+      <td class="mono">{{ d.valor_erp }}</td>
+      <td>{{ d.mensagem }}
+        {% if d.causa_provavel %}<div class="acao"><b>Causa provável:</b> {{ d.causa_provavel }}</div>{% endif %}
+        {% if d.acao_recomendada %}<div class="acao"><b>Ação:</b> {{ d.acao_recomendada }} {% if d.confianca %}<span class="chip">confiança {{ d.confianca }}</span>{% endif %}</div>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  <details>
+    <summary>Comparativo lado a lado ({{ r.comparativo|length }} pares pai/componente)</summary>
+    <div class="tbl">
+    <table>
+      <thead><tr><th>Pai</th><th>Componente</th><th>Descrição</th><th class="num">Qtd desenho</th><th>UN</th><th class="num">Qtd ERP</th><th>UN</th><th>Rev D/E</th><th>Situação</th></tr></thead>
+      <tbody>
+      {% for c in r.comparativo %}
+      <tr class="row-{{ c.status }}">
+        <td class="mono">{{ c.pai }}</td><td class="mono">{{ c.codigo }}</td><td>{{ c.descricao }}</td>
+        <td class="num">{{ fmt(c.qtd_desenho) }}</td><td>{{ c.un_desenho }}</td>
+        <td class="num">{{ fmt(c.qtd_erp) }}</td><td>{{ c.un_erp }}</td>
+        <td class="mono">{{ c.rev_desenho or "—" }} / {{ c.rev_erp or "—" }}</td>
+        <td>{{ {"ok": "✔ OK", "divergente": "Divergente", "so_desenho": "Só no desenho", "so_erp": "Só no ERP"}[c.status] }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </details>
+</section>
+{% endfor %}
+
+<footer>Verificador de Estrutura BOM · protótipo de portfólio PCP com IA · dados fictícios</footer>
+</main>
+</body>
+</html>
