@@ -1,0 +1,12 @@
+# Dependências do painel (usado pelo Streamlit Community Cloud).
+# Para desenvolvimento local prefira: pip install -e ".[painel,dev]"
+pandas>=2.1
+openpyxl>=3.1
+pyyaml>=6.0
+pydantic>=2.5
+jinja2>=3.1
+rapidfuzz>=3.5
+typer>=0.12
+rich>=13.7
+anthropic>=0.70
+streamlit>=1.35

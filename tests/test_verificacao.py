@@ -64,3 +64,13 @@ def test_heuristica_preenche_acao(cfg):
     assert res.analise.modo == "heuristica"
     assert all(d.acao_recomendada and d.causa_provavel for d in res.divergencias)
     assert [d.id for d in res.divergencias][:2] == ["D001", "D002"]
+
+
+def test_relatorio_mostra_codigo_como_na_fonte(cfg):
+    res = Verificador(cfg).verificar("CJ1000")
+    assert res.produto_exibicao == "CJ-1000"
+    trocado = next(d for d in res.divergencias if d.tipo == TipoDivergencia.CODIGO_PROVAVELMENTE_TROCADO)
+    assert (trocado.codigo, trocado.codigo_exibicao) == ("PCM12", "PC-M12")
+    assert "PC-M12" in trocado.mensagem
+    chapa = next(c for c in res.comparativo if c.codigo == "CH10203")
+    assert (chapa.codigo_exibicao, chapa.pai_exibicao) == ("CH-1020.3", "SC-1100")

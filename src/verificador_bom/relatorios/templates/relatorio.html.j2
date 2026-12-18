@@ -83,7 +83,7 @@
   <tbody>
   {% for r in resultados %}{% set s = r.contagem_por_severidade() %}
   <tr>
-    <td class="mono"><a href="#p-{{ r.produto }}">{{ r.produto }}</a></td>
+    <td class="mono"><a href="#p-{{ r.produto }}">{{ r.produto_exibicao }}</a></td>
     <td>{{ r.descricao_produto }}</td>
     <td class="mono">{{ r.revisao_desenho or "—" }} / {{ r.revisao_erp or "—" }}</td>
     <td class="num">{{ r.total_pares }}</td>
@@ -101,7 +101,7 @@
 
 {% for r in resultados %}{% set s = r.contagem_por_severidade() %}
 <section class="produto" id="p-{{ r.produto }}">
-  <h2><span class="mono">{{ r.produto }}</span> · {{ r.descricao_produto }} &nbsp;<span class="status st-{{ r.status_geral|replace(' ', '-') }}">{{ r.status_geral }}</span></h2>
+  <h2><span class="mono">{{ r.produto_exibicao }}</span> · {{ r.descricao_produto }} &nbsp;<span class="status st-{{ r.status_geral|replace(' ', '-') }}">{{ r.status_geral }}</span></h2>
 
   <div class="grid kpis">
     <div class="card kpi"><div class="v">{{ "%.1f"|format(r.aderencia) }}%</div><div class="l">Aderência ({{ r.itens_ok }} de {{ r.total_pares }} pares idênticos)</div></div>
@@ -142,8 +142,8 @@
       <td class="mono">{{ d.id }}</td>
       <td><span class="pill sev-{{ d.severidade.value }}">{{ d.severidade.rotulo }}</span></td>
       <td>{{ d.tipo.rotulo }}</td>
-      <td class="mono">{{ d.pai }}</td>
-      <td><span class="mono">{{ d.codigo }}</span><br><span style="color:var(--muted);font-size:12px">{{ d.descricao }}</span></td>
+      <td class="mono">{{ d.pai_exibicao }}</td>
+      <td><span class="mono">{{ d.codigo_exibicao }}</span><br><span style="color:var(--muted);font-size:12px">{{ d.descricao }}</span></td>
       <td class="mono">{{ d.valor_desenho }}</td>
       <td class="mono">{{ d.valor_erp }}</td>
       <td>{{ d.mensagem }}
@@ -165,7 +165,7 @@
       <tbody>
       {% for c in r.comparativo %}
       <tr class="row-{{ c.status }}">
-        <td class="mono">{{ c.pai }}</td><td class="mono">{{ c.codigo }}</td><td>{{ c.descricao }}</td>
+        <td class="mono">{{ c.pai_exibicao }}</td><td class="mono">{{ c.codigo_exibicao }}</td><td>{{ c.descricao }}</td>
         <td class="num">{{ fmt(c.qtd_desenho) }}</td><td>{{ c.un_desenho }}</td>
         <td class="num">{{ fmt(c.qtd_erp) }}</td><td>{{ c.un_erp }}</td>
         <td class="mono">{{ c.rev_desenho or "—" }} / {{ c.rev_erp or "—" }}</td>

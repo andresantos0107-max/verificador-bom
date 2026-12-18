@@ -66,7 +66,7 @@ SCHEMA = {
 def _montar_entrada(res: ResultadoVerificacao, limite: int) -> str:
     divs = res.divergencias[:limite]
     entrada = {
-        "produto": res.produto,
+        "produto": res.produto_exibicao,
         "descricao": res.descricao_produto,
         "revisao_desenho": res.revisao_desenho,
         "revisao_erp": res.revisao_erp,
@@ -76,7 +76,7 @@ def _montar_entrada(res: ResultadoVerificacao, limite: int) -> str:
         "divergencias": [
             {
                 "id": d.id, "tipo": d.tipo.rotulo, "severidade": d.severidade.value,
-                "pai": d.pai, "codigo": d.codigo, "descricao": d.descricao,
+                "pai": d.pai_exibicao, "codigo": d.codigo_exibicao, "descricao": d.descricao,
                 "desenho": d.valor_desenho, "erp": d.valor_erp, "detalhe": d.mensagem,
                 "sugestao_heuristica": {"causa": d.causa_provavel, "acao": d.acao_recomendada},
             }

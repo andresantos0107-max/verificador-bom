@@ -45,7 +45,7 @@ def test_claude_enriquece_divergencias(cfg, monkeypatch):
     assert all(d.acao_recomendada for d in res.divergencias)
     req = falso.chamadas[0]
     assert req["output_config"]["format"]["type"] == "json_schema"
-    assert "EG2102" in req["messages"][0]["content"]
+    assert "EG-2102" in req["messages"][0]["content"]
 
 
 def test_modo_auto_cai_para_heuristica(cfg, monkeypatch):

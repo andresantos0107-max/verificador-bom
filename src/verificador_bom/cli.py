@@ -53,7 +53,7 @@ def verificar(
         t.add_column(col, justify="right" if col in ("Pares", "Aderência", "Crít.", "Altas", "Total") else "left")
     for r in resultados:
         s = r.contagem_por_severidade()
-        t.add_row(r.produto, str(r.total_pares), f"{r.aderencia:.1f}%", str(s["critica"]), str(s["alta"]),
+        t.add_row(r.produto_exibicao, str(r.total_pares), f"{r.aderencia:.1f}%", str(s["critica"]), str(s["alta"]),
                   str(len(r.divergencias)), f"[{COR_STATUS[r.status_geral]}]{r.status_geral}[/]",
                   r.analise.modo if r.analise else "-")
     console.print(t)
@@ -62,12 +62,12 @@ def verificar(
         for r in resultados:
             if not r.divergencias:
                 continue
-            console.rule(f"[bold]{r.produto}[/] {r.descricao_produto}")
+            console.rule(f"[bold]{r.produto_exibicao}[/] {r.descricao_produto}")
             if r.analise:
                 console.print(f"[italic]{r.analise.resumo_executivo}[/]\n")
             for d in r.divergencias:
                 console.print(f"  [{COR_SEV[d.severidade.value]}]{d.severidade.rotulo:<8}[/] {d.id} "
-                              f"[bold]{d.codigo}[/] (pai {d.pai}) · {d.tipo.rotulo}: {d.mensagem}")
+                              f"[bold]{d.codigo_exibicao}[/] (pai {d.pai_exibicao}) · {d.tipo.rotulo}: {d.mensagem}")
 
     arquivos = gerar_relatorios(resultados, cfg, saida)
     console.print("\n[bold]Relatórios gerados:[/]")

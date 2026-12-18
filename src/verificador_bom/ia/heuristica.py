@@ -71,19 +71,19 @@ def analisar_heuristica(res: ResultadoVerificacao) -> AnaliseIA:
     sev = res.contagem_por_severidade()
     if not res.divergencias:
         resumo = (
-            f"A estrutura do {res.produto} está aderente entre desenho e ERP "
+            f"A estrutura do {res.produto_exibicao} está aderente entre desenho e ERP "
             f"({res.total_pares} pares comparados). Liberada para produção."
         )
     else:
         grave = res.divergencias[0]  # já ordenadas por severidade
         resumo = (
-            f"{res.produto}: {len(res.divergencias)} divergência(s) em {res.total_pares} pares comparados, "
+            f"{res.produto_exibicao}: {len(res.divergencias)} divergência(s) em {res.total_pares} pares comparados, "
             f"aderência de {res.aderencia:.1f}%. {sev['critica']} crítica(s) e {sev['alta']} alta(s). "
-            f"Ponto mais grave: {grave.tipo.rotulo.lower()} em {grave.codigo} (pai {grave.pai}). "
+            f"Ponto mais grave: {grave.tipo.rotulo} em {grave.codigo_exibicao} (pai {grave.pai_exibicao}). "
             f"Status: {res.status_geral}."
         )
     prioridades = [
-        f"[{d.severidade.rotulo}] {d.codigo} (pai {d.pai}): {d.tipo.rotulo}"
+        f"[{d.severidade.rotulo}] {d.codigo_exibicao} (pai {d.pai_exibicao}): {d.tipo.rotulo}"
         for d in res.divergencias if d.severidade.value in ("critica", "alta")
     ][:5]
     return AnaliseIA(modo="heuristica", resumo_executivo=resumo, prioridades=prioridades)

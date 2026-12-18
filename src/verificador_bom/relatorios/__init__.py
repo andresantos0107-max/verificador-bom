@@ -6,6 +6,7 @@ import json
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
+from typing import BinaryIO
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 from openpyxl import Workbook
@@ -45,7 +46,7 @@ def renderizar_html(resultados: list[ResultadoVerificacao], cfg: Config) -> str:
     tpl = env.get_template("relatorio.html.j2")
     return tpl.render(
         resultados=resultados,
-        titulo=", ".join(r.produto for r in resultados),
+        titulo=", ".join(r.produto_exibicao for r in resultados),
         empresa=cfg.empresa,
         modo=cfg.comparacao.modo.replace("_", " "),
         data_ref=cfg.comparacao.data_ref.strftime("%d/%m/%Y"),
@@ -77,21 +78,21 @@ def _tabela(ws, nome: str, cabecalho: list[str], linhas: list[list], larguras: l
             c.alignment = Alignment(vertical="top", wrap_text=True)
 
 
-def gerar_excel(resultados: list[ResultadoVerificacao], caminho: Path) -> Path:
+def gerar_excel(resultados: list[ResultadoVerificacao], caminho: Path | BinaryIO) -> Path | BinaryIO:
     wb = Workbook()
     ws = wb.active
     ws.title = "Resumo"
     _tabela(ws, "Resumo",
             ["Produto", "Descrição", "Rev. desenho", "Rev. ERP", "Pares", "Aderência %", "Críticas",
              "Altas", "Médias", "Baixas", "Total", "Status", "Resumo da análise"],
-            [[r.produto, r.descricao_produto, r.revisao_desenho, r.revisao_erp, r.total_pares, r.aderencia,
+            [[r.produto_exibicao, r.descricao_produto, r.revisao_desenho, r.revisao_erp, r.total_pares, r.aderencia,
               *(r.contagem_por_severidade()[k] for k in ("critica", "alta", "media", "baixa")),
               len(r.divergencias), r.status_geral, r.analise.resumo_executivo if r.analise else ""]
              for r in resultados],
             [12, 32, 12, 10, 8, 12, 9, 8, 8, 8, 8, 22, 90])
 
     ws = wb.create_sheet("Divergências")
-    linhas = [[d.id, r.produto, d.severidade.rotulo, d.tipo.rotulo, d.pai, d.codigo, d.descricao,
+    linhas = [[d.id, r.produto_exibicao, d.severidade.rotulo, d.tipo.rotulo, d.pai_exibicao, d.codigo_exibicao, d.descricao,
                d.valor_desenho, d.valor_erp, d.mensagem, d.causa_provavel, d.acao_recomendada, d.confianca,
                "", ""]
               for r in resultados for d in r.divergencias]
@@ -110,7 +111,7 @@ def gerar_excel(resultados: list[ResultadoVerificacao], caminho: Path) -> Path:
     _tabela(ws, "Comparativo",
             ["Produto", "Pai", "Componente", "Descrição", "Qtd desenho", "UN desenho", "Qtd ERP", "UN ERP",
              "Rev desenho", "Rev ERP", "Situação"],
-            [[r.produto, c.pai, c.codigo, c.descricao, c.qtd_desenho, c.un_desenho, c.qtd_erp, c.un_erp,
+            [[r.produto_exibicao, c.pai_exibicao, c.codigo_exibicao, c.descricao, c.qtd_desenho, c.un_desenho, c.qtd_erp, c.un_erp,
               c.rev_desenho, c.rev_erp, rot[c.status]] for r in resultados for c in r.comparativo],
             [10, 10, 12, 34, 12, 11, 12, 9, 11, 9, 14])
     wb.save(caminho)
@@ -121,6 +122,7 @@ def gerar_excel(resultados: list[ResultadoVerificacao], caminho: Path) -> Path:
 def resultado_para_dict(r: ResultadoVerificacao) -> dict:
     return {
         "produto": r.produto,
+        "produto_exibicao": r.produto_exibicao,
         "descricao": r.descricao_produto,
         "revisao_desenho": r.revisao_desenho,
         "revisao_erp": r.revisao_erp,

@@ -103,6 +103,8 @@ class Divergencia:
     pai: str
     codigo: str
     mensagem: str
+    pai_exibicao: str = ""      # código como escrito na fonte (ex.: CH-1020.3)
+    codigo_exibicao: str = ""
     valor_desenho: str = ""
     valor_erp: str = ""
     descricao: str = ""
@@ -127,6 +129,8 @@ class LinhaComparativo:
 
     pai: str
     codigo: str
+    pai_exibicao: str
+    codigo_exibicao: str
     descricao: str
     qtd_desenho: float | None
     un_desenho: str
@@ -149,6 +153,7 @@ class AnaliseIA:
 @dataclass
 class ResultadoVerificacao:
     produto: str
+    produto_exibicao: str
     descricao_produto: str
     revisao_desenho: str
     revisao_erp: str

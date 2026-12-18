@@ -44,6 +44,11 @@ class FonteDesenho:
     def conjuntos(self) -> list[str]:
         return list(self._arquivos)
 
+    def nome_original(self, codigo: str) -> str:
+        """Código do conjunto como escrito no nome do arquivo (ex.: CJ-1000)."""
+        arq = self._arquivos.get(self.norm.codigo(codigo))
+        return arq.stem if arq else codigo
+
     def existe(self, codigo: str) -> bool:
         return self.norm.codigo(codigo) in self._arquivos
 
